@@ -37,8 +37,6 @@ Em produção, configure segredos fortes, `DATABASE_URL`, `PUBLIC_ORIGIN` HTTPS 
 Cadastre as seguintes URLs de retorno no respectivo provedor, usando a origem pública da SPA.
 
 - Google — `/api/v1/auth/google/callback`, com `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET`.
-- Microsoft — `/api/v1/auth/microsoft/callback`, com `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` e `MICROSOFT_TENANT_ID`.
-- Apple — `/api/v1/auth/apple/callback`, com `APPLE_CLIENT_ID`, `APPLE_TEAM_ID`, `APPLE_KEY_ID` e `APPLE_PRIVATE_KEY`. Requer domínio HTTPS registrado.
 
 `PUBLIC_ORIGIN` deve conter a origem sem barra final. Nunca versione credenciais.
 
@@ -59,8 +57,8 @@ Prefixo `/api/v1`.
 | Método | Caminho |
 | --- | --- |
 | GET | /health |
-| GET | /auth/:provider |
-| GET, POST | /auth/:provider/callback |
+| GET | /auth/google |
+| GET | /auth/google/callback |
 | GET | /auth/me |
 | POST | /auth/logout |
 | GET, PUT | /finance |

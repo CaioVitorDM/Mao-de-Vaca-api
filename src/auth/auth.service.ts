@@ -1,11 +1,10 @@
 import { Inject, Injectable, ServiceUnavailableException, UnauthorizedException } from '@nestjs/common'
-import { createHash, randomBytes, randomUUID, createPrivateKey } from 'node:crypto'
+import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import type { Pool } from 'pg'
 import * as oidc from 'openid-client'
-import { SignJWT } from 'jose'
 import { DB_POOL } from '../database.js'
 
-export const providers = ['google', 'apple', 'microsoft'] as const
+export const providers = ['google'] as const
 export type Provider = typeof providers[number]
 export function isProvider(value: string): value is Provider {
   return providers.includes(value as Provider)
@@ -28,31 +27,10 @@ export class AuthService {
   }
 
   private async configuration(provider: Provider): Promise<oidc.Configuration> {
-    const prefix = provider.toUpperCase()
-    const clientId = process.env[`${prefix}_CLIENT_ID`]
-    if (!clientId) throw new ServiceUnavailableException('Provider unavailable')
-    let issuer: string
-    let secret = process.env[`${prefix}_CLIENT_SECRET`]
-    if (provider === 'google') issuer = 'https://accounts.google.com'
-    else if (provider === 'apple') {
-      issuer = 'https://appleid.apple.com'
-      const team = process.env.APPLE_TEAM_ID
-      const keyId = process.env.APPLE_KEY_ID
-      const key = process.env.APPLE_PRIVATE_KEY
-      if (!team || !keyId || !key) throw new ServiceUnavailableException('Provider unavailable')
-      secret = await new SignJWT({})
-        .setProtectedHeader({ alg: 'ES256', kid: keyId })
-        .setIssuer(team).setSubject(clientId).setAudience(issuer)
-        .setIssuedAt().setExpirationTime('5m')
-        .sign(createPrivateKey(key.replace(/\\n/g, '\n')))
-    } else {
-      const tenant = process.env.MICROSOFT_TENANT_ID
-      if (!tenant || !/^[a-zA-Z0-9.-]+$/.test(tenant) || ['common', 'organizations', 'consumers'].includes(tenant.toLowerCase())) {
-        throw new ServiceUnavailableException('A specific Microsoft tenant is required')
-      }
-      issuer = `https://login.microsoftonline.com/${tenant}/v2.0`
-    }
-    if (!secret) throw new ServiceUnavailableException('Provider unavailable')
+    const clientId = process.env.GOOGLE_CLIENT_ID
+    const secret = process.env.GOOGLE_CLIENT_SECRET
+    if (!clientId || !secret) throw new ServiceUnavailableException('Google authentication is not configured')
+    const issuer = 'https://accounts.google.com'
     const config = await oidc.discovery(new URL(issuer), clientId, secret)
     oidc.enableNonRepudiationChecks(config)
     return config
@@ -73,11 +51,10 @@ export class AuthService {
     )
     const url = oidc.buildAuthorizationUrl(config, {
       redirect_uri: `${origin}/api/v1/auth/${provider}/callback`,
-      scope: provider === 'apple' ? 'name email' : 'openid email profile',
+      scope: 'openid email profile',
       state, nonce,
       code_challenge: await oidc.calculatePKCECodeChallenge(verifier),
       code_challenge_method: 'S256',
-      ...(provider === 'apple' ? { response_mode: 'form_post' } : {}),
     })
     return { url: url.href, binding }
   }

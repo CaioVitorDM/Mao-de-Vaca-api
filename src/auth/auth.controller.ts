@@ -1,4 +1,4 @@
-import { BadRequestException, Controller, ForbiddenException, Get, Param, Post, Req, Res, ServiceUnavailableException, UnauthorizedException } from '@nestjs/common'
+import { BadRequestException, Controller, ForbiddenException, Get, Param, Post, Req, Res, UnauthorizedException } from '@nestjs/common'
 import type { Request, Response, CookieOptions } from 'express'
 import { AuthService, isProvider } from './auth.service.js'
 
@@ -36,23 +36,13 @@ export class AuthController {
   async start(@Param('provider') provider: string, @Res() res: Response) {
     if (!isProvider(provider)) throw new BadRequestException()
     const { url, binding } = await this.auth.start(provider)
-    // Apple posts its callback cross-site and requires SameSite=None over HTTPS.
-    const apple = provider === 'apple'
-    if (apple && !production && !process.env.PUBLIC_ORIGIN?.startsWith('https://')) {
-      throw new ServiceUnavailableException('Apple requires HTTPS')
-    }
-    res.cookie(flowName, binding, { ...sessionOptions, sameSite: apple ? 'none' : 'lax', secure: production || apple, maxAge: 600_000 })
+    res.cookie(flowName, binding, { ...sessionOptions, maxAge: 600_000 })
     res.set('Cache-Control', 'no-store').redirect(302, url)
   }
 
   @Get(':provider/callback')
   async callbackGet(@Param('provider') provider: string, @Req() req: Request, @Res() res: Response) {
     return this.finish(provider, req.query, req, res)
-  }
-
-  @Post(':provider/callback')
-  async callbackPost(@Param('provider') provider: string, @Req() req: Request, @Res() res: Response) {
-    return this.finish(provider, req.body, req, res)
   }
 
   private async finish(provider: string, params: unknown, req: Request, res: Response) {
@@ -63,7 +53,7 @@ export class AuthController {
     } catch {
       throw new UnauthorizedException('Authentication failed')
     }
-    res.clearCookie(flowName, { ...sessionOptions, secure: production || provider === 'apple', sameSite: provider === 'apple' ? 'none' : 'lax' })
+    res.clearCookie(flowName, sessionOptions)
     res.cookie(sessionName, token, { ...sessionOptions, maxAge: 7 * 24 * 60 * 60 * 1000 })
     res.set('Cache-Control', 'no-store').redirect(303, '/')
   }
