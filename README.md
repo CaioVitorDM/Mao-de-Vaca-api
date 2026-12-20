@@ -92,3 +92,7 @@ Para adicionar uma alteração, crie um novo arquivo numerado e registre-o em `i
 ### Arquivo .env
 
 A API carrega `.env` do diretório de execução. Variáveis já definidas no ambiente têm prioridade. Para rodar a API fora do Docker com PostgreSQL local, use uma URL com `localhost`, por exemplo `postgresql://usuario:senha@localhost:5432/maodevaca`. O prefixo `jdbc:` também é aceito, com `POSTGRES_USER` e `POSTGRES_PASSWORD` para credenciais ausentes na URL. No Docker Compose, o host do banco é `db`.
+
+### Catálogo de categorias
+
+`GET /api/v1/finance/categories` retorna `expense` e `income` com os nomes das categorias sugeridas. A API continua aceitando categorias em texto nos lançamentos para preservar registros existentes.

@@ -1,3 +1,4 @@
+import { categoryCatalog } from '../domain/categories.js'
 import { BadRequestException, Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Req, UseGuards } from '@nestjs/common'
 import { FinanceService } from '../application/finance.service.js'
 import { AssetDto, FinanceSnapshotDto, RecurrenceDto, TransactionDto } from './finance.dto.js'
@@ -16,6 +17,9 @@ export class FinanceController {
   save(@Req() req: AuthenticatedRequest, @Body() body: FinanceSnapshotDto) {
     return this.finance.save(req.userId, body)
   }
+
+  @Get('categories')
+  categories() { return categoryCatalog() }
 
   @Get('transactions')
   transactions(@Req() req: AuthenticatedRequest) { return this.finance.list(req.userId, 'transactions') }
