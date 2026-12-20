@@ -1,0 +1,6 @@
+services:
+  api:
+    ports: !reset []
+    environment:
+      NODE_ENV: production
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?Defina a origem HTTPS pública}
