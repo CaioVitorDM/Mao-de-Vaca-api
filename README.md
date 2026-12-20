@@ -1,0 +1,71 @@
+# Mão de Vaca API
+
+API REST de finanças pessoais com NestJS, TypeScript, PostgreSQL e arquitetura hexagonal.
+
+## Desenvolvimento com Docker
+
+```sh
+cp .env.example .env
+docker compose up --build -d
+```
+
+A API fica em http://localhost:3000 e o banco permanece na rede interna do Compose. As migrations são aplicadas na inicialização. Configure as credenciais OAuth no `.env`.
+
+Para executar sem Docker, configure `DATABASE_URL` e `PUBLIC_ORIGIN` no ambiente e use Node.js 22.
+
+```sh
+npm ci
+npm run dev
+npm test
+npm run build
+```
+
+## Stack completa
+
+Publique ou construa uma imagem da SPA e defina `SPA_IMAGE` no ambiente. O arquivo adicional inicia o servidor web junto da API e do banco.
+
+```sh
+SPA_IMAGE=mao-de-vaca-spa:local docker compose -f compose.yaml -f compose.web.yaml up --build -d
+```
+
+A imagem precisa existir antes desse comando. Para construí-la localmente a partir do repositório vizinho, execute `docker build -t mao-de-vaca-spa:local ../Mao-de-Vaca-spa`.
+
+Em produção, configure segredos fortes, `DATABASE_URL`, `PUBLIC_ORIGIN` HTTPS e `SPA_IMAGE`. Acrescente `-f compose.production.yaml` ao comando Compose para ativar cookies seguros e remover a porta pública da API. Termine TLS no proxy da hospedagem. Configure backups do PostgreSQL.
+
+## OAuth
+
+Cadastre as seguintes URLs de retorno no respectivo provedor, usando a origem pública da SPA.
+
+- Google — `/api/v1/auth/google/callback`, com `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET`.
+- Microsoft — `/api/v1/auth/microsoft/callback`, com `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` e `MICROSOFT_TENANT_ID`.
+- Apple — `/api/v1/auth/apple/callback`, com `APPLE_CLIENT_ID`, `APPLE_TEAM_ID`, `APPLE_KEY_ID` e `APPLE_PRIVATE_KEY`. Requer domínio HTTPS registrado.
+
+`PUBLIC_ORIGIN` deve conter a origem sem barra final. Nunca versione credenciais.
+
+## Arquitetura e dados
+
+- `src/domain` contém modelos e a porta de persistência.
+- `src/application` contém casos de uso financeiros.
+- `src/presentation` contém controllers, DTOs e guards.
+- `src/infrastructure/persistence` contém o adaptador PostgreSQL e migrations.
+- `src/auth` contém a integração OIDC e as sessões.
+
+O banco relaciona usuários a identidades, sessões, lançamentos, recorrências, ativos e pagamentos. A API utiliza sessões opacas em cookies HttpOnly. Mutações financeiras exigem Origin igual a `PUBLIC_ORIGIN`.
+
+## Endpoints
+
+Prefixo `/api/v1`.
+
+| Método | Caminho |
+| --- | --- |
+| GET | /health |
+| GET | /auth/:provider |
+| GET, POST | /auth/:provider/callback |
+| GET | /auth/me |
+| POST | /auth/logout |
+| GET, PUT | /finance |
+| GET, POST | /finance/transactions, /finance/rules, /finance/assets |
+| PUT, DELETE | /finance/transactions/:id, /finance/rules/:id, /finance/assets/:id |
+| PUT, DELETE | /finance/payments/:key |
+
+Para aplicar migrations separadamente, exporte `DATABASE_URL` e execute `npm run migrate`.
