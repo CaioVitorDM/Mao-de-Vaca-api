@@ -1,3 +1,5 @@
+import { createInvestmentContributions } from './009-create-investment-contributions.js'
+import { createPortfolioValuations } from './010-create-portfolio-valuations.js'
 import { createUsers } from './001-create-users.js'
 import { createAuthIdentities } from './002-create-auth-identities.js'
 import { createAuthSessions } from './003-create-auth-sessions.js'
@@ -23,10 +25,13 @@ export const migrations: Migration[] = [
   createFinanceRules,
   createFinanceAssets,
   createFinancePayments,
+  createInvestmentContributions,
+  createPortfolioValuations,
 ]
 
 export function pendingMigrations(applied: ReadonlySet<string>): Migration[] {
-  return migrations.filter(migration =>
-    !applied.has(migration.id) && !migration.coveredBy?.some(id => applied.has(id)),
+  return migrations.filter(
+    (migration) =>
+      !applied.has(migration.id) && !migration.coveredBy?.some((id) => applied.has(id)),
   )
 }

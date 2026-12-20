@@ -14,15 +14,19 @@ async function bootstrap() {
   app.use(helmet())
   app.use(json({ limit: '2mb' }))
   app.use(urlencoded({ extended: false, limit: '32kb' }))
-  app.useGlobalPipes(new ValidationPipe({
-    whitelist: true, forbidNonWhitelisted: true, transform: true,
-  }))
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+    }),
+  )
   app.enableShutdownHooks()
   await migrate(app.get<Pool>(DB_POOL))
   await app.listen(Number(process.env.PORT || 3000), '0.0.0.0')
 }
 
-void bootstrap().catch(error => {
+void bootstrap().catch((error) => {
   console.error(error)
   process.exitCode = 1
 })

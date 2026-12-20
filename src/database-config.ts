@@ -9,7 +9,11 @@ export function databaseUrl(env: NodeJS.ProcessEnv = process.env): string {
   } catch {
     throw new Error('DATABASE_URL must be a PostgreSQL connection URI')
   }
-  if (!['postgres:', 'postgresql:'].includes(url.protocol) || !url.hostname || !url.pathname.slice(1)) {
+  if (
+    !['postgres:', 'postgresql:'].includes(url.protocol) ||
+    !url.hostname ||
+    !url.pathname.slice(1)
+  ) {
     throw new Error('DATABASE_URL must be a PostgreSQL connection URI')
   }
   if (!url.username && env.POSTGRES_USER) url.username = env.POSTGRES_USER

@@ -7,17 +7,22 @@ export const DB_POOL = Symbol('DB_POOL')
 @Injectable()
 class DatabaseLifecycle implements OnApplicationShutdown {
   constructor(@Inject(DB_POOL) private readonly pool: Pool) {}
-  async onApplicationShutdown() { await this.pool.end() }
+  async onApplicationShutdown() {
+    await this.pool.end()
+  }
 }
 
 @Global()
 @Module({
-  providers: [{
-    provide: DB_POOL,
-    useFactory: () => {
-      return new Pool({ connectionString: databaseUrl(), max: 10 })
+  providers: [
+    {
+      provide: DB_POOL,
+      useFactory: () => {
+        return new Pool({ connectionString: databaseUrl(), max: 10 })
+      },
     },
-  }, DatabaseLifecycle],
+    DatabaseLifecycle,
+  ],
   exports: [DB_POOL],
 })
 export class DatabaseModule {}

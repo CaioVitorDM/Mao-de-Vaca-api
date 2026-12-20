@@ -94,3 +94,7 @@ A API carrega `.env` do diretório de execução. Variáveis já definidas no am
 ### Catálogo de categorias
 
 `GET /api/v1/finance/categories` retorna `expense` e `income` com os nomes das categorias sugeridas. A API continua aceitando categorias em texto nos lançamentos para preservar registros existentes.
+
+### Histórico de investimentos
+
+As migrations 009 e 010 criam o histórico de aportes e as avaliações mensais informadas. A API aceita `contributions` e `valuations` no conjunto financeiro. Clientes antigos que omitem esses campos preservam o histórico. A avaliação representa o patrimônio informado pelo usuário.
