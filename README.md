@@ -69,3 +69,22 @@ Prefixo `/api/v1`.
 | PUT, DELETE | /finance/payments/:key |
 
 Para aplicar migrations separadamente, exporte `DATABASE_URL` e execute `npm run migrate`.
+
+## Migrations
+
+As migrations ficam em `src/infrastructure/persistence/migrations` e são registradas em `index.ts` na ordem das dependências.
+
+| Migration | Responsabilidade |
+| --- | --- |
+| `001-create-users` | Usuários |
+| `002-create-auth-identities` | Identidades vinculadas aos provedores OIDC |
+| `003-create-auth-sessions` | Sessões e índice de expiração |
+| `004-create-auth-flows` | Tentativas temporárias de autenticação |
+| `005-create-finance-transactions` | Lançamentos e índice por usuário/data |
+| `006-create-finance-rules` | Regras de recorrência |
+| `007-create-finance-assets` | Ativos da carteira |
+| `008-create-finance-payments` | Marcações de pagamento |
+
+Cada arquivo possui um ID estável. A tabela `schema_migrations` registra os IDs executados. O diretório `legacy` preserva o SQL das versões agrupadas anteriores. O executor reconhece `001-initial` e `002-auth` como cobertura das migrations equivalentes, evitando recriar tabelas em bancos existentes.
+
+Para adicionar uma alteração, crie um novo arquivo numerado e registre-o em `index.ts`. Preserve os arquivos já aplicados. O executor aplica o lote pendente em uma transação com bloqueio PostgreSQL.
