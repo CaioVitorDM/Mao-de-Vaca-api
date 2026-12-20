@@ -69,8 +69,8 @@ export class AuthRepository {
   }
 
   async findSession(token: string) {
-    const result = await this.db.query<{ id: string; email: string | null }>(
-      `SELECT u.id, u.email FROM auth_sessions s
+    const result = await this.db.query<{ id: string; email: string | null; createdAt: Date }>(
+      `SELECT u.id, u.email, u.created_at AS "createdAt" FROM auth_sessions s
        JOIN users u ON u.id = s.user_id
        WHERE s.token_hash = $1 AND s.expires_at > now()`,
       [hash(token)],
