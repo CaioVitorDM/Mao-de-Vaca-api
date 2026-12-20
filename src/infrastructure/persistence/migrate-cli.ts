@@ -1,9 +1,10 @@
+import '../../load-env.js'
+import { databaseUrl } from '../../database-config.js'
 import { Pool } from 'pg'
 import { migrate } from './migrate.js'
 
 async function main() {
-  const connectionString = process.env.DATABASE_URL
-  if (!connectionString) throw new Error('DATABASE_URL is required')
+  const connectionString = databaseUrl()
   const pool = new Pool({ connectionString })
   try {
     await migrate(pool)

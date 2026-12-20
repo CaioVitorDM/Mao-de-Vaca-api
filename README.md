@@ -88,3 +88,7 @@ As migrations ficam em `src/infrastructure/persistence/migrations` e são regist
 Cada arquivo possui um ID estável. A tabela `schema_migrations` registra os IDs executados. O diretório `legacy` preserva o SQL das versões agrupadas anteriores. O executor reconhece `001-initial` e `002-auth` como cobertura das migrations equivalentes, evitando recriar tabelas em bancos existentes.
 
 Para adicionar uma alteração, crie um novo arquivo numerado e registre-o em `index.ts`. Preserve os arquivos já aplicados. O executor aplica o lote pendente em uma transação com bloqueio PostgreSQL.
+
+### Arquivo .env
+
+A API carrega `.env` do diretório de execução. Variáveis já definidas no ambiente têm prioridade. Para rodar a API fora do Docker com PostgreSQL local, use uma URL com `localhost`, por exemplo `postgresql://usuario:senha@localhost:5432/maodevaca`. O prefixo `jdbc:` também é aceito, com `POSTGRES_USER` e `POSTGRES_PASSWORD` para credenciais ausentes na URL. No Docker Compose, o host do banco é `db`.
